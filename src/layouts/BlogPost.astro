@@ -9,9 +9,10 @@ interface Props {
   status?: 'seed' | 'growing' | 'evergreen';
   topic?: string;
   author?: string;
+  description?: string;
 }
 
-const { title, date, updated, lang = 'pl', status = 'evergreen', topic, author } = Astro.props;
+const { title, date, updated, lang = 'pl', status = 'evergreen', topic, author, description } = Astro.props;
 const formattedDate = date.toISOString().split('T')[0];
 const formattedUpdated = updated ? updated.toISOString().split('T')[0] : null;
 
@@ -25,7 +26,7 @@ const statusLabel = labels[status];
 const backLabel = lang === 'en' ? '← back' : '← wróć';
 ---
 
-<BaseLayout title={title} lang={lang}>
+<BaseLayout title={title} lang={lang} description={description} type="article">
   <div class="reading-progress" id="reading-progress"></div>
   <article class="post" lang={lang}>
     <header class="post-header">

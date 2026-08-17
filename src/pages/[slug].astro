@@ -51,6 +51,7 @@ const isTworczosc = post.topic === 'twórczość';
   status={post.data.status}
   topic={post.topic}
   author={isTworczosc ? "Szymon Teżewski" : undefined}
+  description={post.data.description}
 >
   {work && (
     <aside class="book-info">

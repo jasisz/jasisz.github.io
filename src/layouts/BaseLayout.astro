@@ -5,11 +5,13 @@ interface Props {
   title: string;
   description?: string;
   lang?: string;
+  type?: string;
 }
 
-const { title, description = "Zapiski o technologii, programowaniu i rzeczach, które mnie interesują.", lang = "pl" } = Astro.props;
+const { title, description = "Zapiski o technologii, programowaniu i rzeczach, które mnie interesują.", lang = "pl", type = "website" } = Astro.props;
 const siteTitle = "jasisz";
 const pageTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
 
 <!DOCTYPE html>
@@ -20,7 +22,19 @@ const pageTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.url} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "en" ? "en_US" : "pl_PL"} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
     <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/rss.xml" />
   </head>
   <body>
