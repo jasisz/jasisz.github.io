@@ -2,7 +2,7 @@
 title: "What the first Aver user taught me, and what I think about the future of programming"
 date: 2026-08-17
 lang: en
-status: seed
+status: evergreen
 description: "What the first external Aver user exposed about built-in effects, dependencies, capabilities and providers."
 ---
 
@@ -14,15 +14,17 @@ I won't pretend that Aver, even after almost half a year of work, is... ready to
 
 ## What effects are in Aver
 
-Aver had so-called effects from the very beginning. Effects are the Aver umbrella term for both effects and coeffects, it unifies both under one thing. It is a small list of built-in effects like Disk, Tcp, Time and a couple of others.
+Aver had effects from the very beginning, and the word covers more than it usually does. An effect is anything a function does to the outside world or needs from it — what the literature splits into effects and coeffects. `Console.print` changes something. `Time.now` changes nothing, it just demands something. One annotation, both directions, because I didn't want two questions where there is one.
+
+Underneath it is finer than that. `Args.get` is a snapshot, `Random.int` is generative, `Console.print` is output, `Disk.writeText` is both — and that classification, not the word, is what replay and proofs actually run on. On the surface it is one small list: Args, Console, Disk, Env, Http, Random, Tcp, Terminal, Time.
 
 Each of them has to have an implementation in each of Aver's backends. It has to state how it is treated in proofs and how hostile verification approaches it, listing the corner cases. So you can imagine that adding one is not a simple task right now.
 
-And the first user comes in and simply asks about [Tcp byte methods and SHA-256](https://github.com/jasisz/aver/issues/753). Ok, let's add those. Tcp is a no-brainer, it is a pre-existing effect with gaps. SHA-256 is a bit more interesting, because it is a pure computational method. It means it cannot be an effect, because it can even potentially be written in pure Aver (only if Aver had bit operators at the time), it can be neatly implemented for proofs as a real function, and so on. The distinction falls out quite clean.
+And then the first requests land: [Tcp byte methods and SHA-256](https://github.com/jasisz/aver/issues/753). Ok, let's add those. Tcp is a no-brainer, it is a pre-existing effect with gaps. SHA-256 is a bit more interesting, because it is a pure computational method. It means it cannot be an effect, because it can even potentially be written in pure Aver (only if Aver had bit operators at the time), it can be neatly implemented for proofs as a real function, and so on. The distinction falls out quite clean.
 
-## Then somebody asks for Postgres
+## Then comes Postgres
 
-But then comes [the request for Postgres](https://github.com/jasisz/aver/issues/856). On the surface it is no different: Postgres is a missing piece and there is no good way to use it in Aver right now. You either agree that Postgres somehow becomes a built-in effect, or you implement Postgres on raw binary sockets in Aver. Both are painful and tedious, but doable.
+The next request, from the same person, is [Postgres](https://github.com/jasisz/aver/issues/856). On the surface it is no different: Postgres is a missing piece and there is no good way to use it in Aver right now. You either agree that Postgres somehow becomes a built-in effect, or you implement Postgres on raw binary sockets in Aver. Both are painful and tedious, but doable.
 
 ## Why Aver has no packages
 
@@ -40,9 +42,7 @@ Capabilities (+ providers) are what I want to build right now.
 
 A capability doesn't have to be an effect. It is a contract: my program needs this thing, and something has to provide it on the target I want to run on. Some of them are effectful because they touch the outside world — Store, File, Random. Some are not effectful at all. RIPEMD-160 is a function. Checking an elliptic curve signature is a function. Why should either of them make every caller effectful, just because the fast implementation happens to come from a Rust library?
 
-Either way Aver doesn't implement them. The provider does.
-
-For a Store the provider can be LevelDB, Postgres, or a directory full of files. For a pure crypto capability it can be some well-tested native library. The program never sees any of that, it sees the contract it asked for. Providers differ per target — VM, compiled Rust, wasm, proofs — and a target without one just can't run your program.
+Aver implements neither kind. A provider does, and for a Store that provider can be LevelDB, Postgres, or a directory full of files. For a pure crypto capability it can be some well-tested native library. The program never sees any of that, it sees the contract it asked for. Providers differ per target — VM, compiled Rust, wasm, proofs — and a target without one just can't run your program.
 
 Here is what one looks like today:
 
@@ -81,7 +81,7 @@ The attributes are the part I like most. `oracle` and `replay` say what happens 
 
 ## Portability has to stay visible
 
-This can't turn into an invisible escape hatch, and there is a very concrete reason. `Tcp` is portable because somebody standardised it first — on wasip2 it lowers onto `wasi:sockets/tcp`. There is no `wasi:postgres`, and there never will be. WASI 0.2 doesn't have TLS either. So a Store with only a native provider falls outside the proof boundary and outside portability at the same time. Right now you find that out at `--target wasm-gc`. That is too late.
+This can't turn into an invisible escape hatch, and there is a very concrete reason. `Tcp` is portable because somebody standardised it first — on wasip2 it lowers onto `wasi:sockets/tcp`. There is no `wasi:postgres`, and there never will be. WASI 0.2 doesn't have TLS either. So a Store with only a native provider falls outside the proof boundary and outside portability at the same time. Right now you find that out at `--target wasm-gc`, which is far too late to be any use.
 
 What I want is to be able to ask, before anything runs:
 
@@ -139,3 +139,5 @@ Every declaration gets its own refusal, not just the first one the scan trips ov
 I am still [figuring out the exact model](https://github.com/jasisz/aver/issues/864), and some of it is going to turn out wrong.
 
 But this time I have something better than another example written by one of my agents. I have a [real program](https://github.com/n1bor/btc-listener) waiting for LevelDB, binary files and cryptography. If the capability design is bad, the Bitcoin listener will find out before I do.
+
+Now the hard part is telling my very first user: you are not getting LevelDB any time soon, but you are getting a fishing rod. I am fairly sure that is not what the issue asked for.
