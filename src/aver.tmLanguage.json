@@ -95,7 +95,7 @@
         {
           "comment": "Definition keywords (val/var produce parse errors but are reserved)",
           "name": "keyword.declaration.aver",
-          "match": "\\b(fn|val|var|type|record|module|effects)\\b"
+          "match": "\\b(fn|val|var|type|record|module|effects|operation|opaque)\\b"
         },
         {
           "comment": "Block keywords",
@@ -105,7 +105,7 @@
         {
           "comment": "Module and decision metadata keys",
           "name": "keyword.other.aver",
-          "match": "\\b(intent|reason|date|chosen|rejected|impacts|author|needs)\\b"
+          "match": "\\b(intent|reason|date|chosen|rejected|impacts|author|needs|kind|oracle|replay|hostile|unmodelled)\\b"
         }
       ]
     },
@@ -140,7 +140,7 @@
 
     "builtin-type": {
       "name": "support.type.aver",
-      "match": "\\b(Int|Float|String|Bool|Unit|Result|Option|List|Map|Fn|HttpResponse|HttpRequest|Header)\\b"
+      "match": "\\b(Int|Float|String|Bool|Unit|Bytes|Result|Option|List|Map|Fn|HttpResponse|HttpRequest|Header)\\b"
     },
 
     "builtin-value": {
