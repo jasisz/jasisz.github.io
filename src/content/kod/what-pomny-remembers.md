@@ -58,17 +58,29 @@ That pressure changed the language quite quickly. Programs can create patients a
 
 The engine now calls that mode flight. It keeps facts which may still matter, looks ahead from the current world and lands in a finite situation table when it can. Flight may keep more information than the final table needs, and Pomny makes no promise that its memory is the smallest possible. Still, the same program can begin in a world too large to enumerate and later collapse into one small situation number. That started to feel like the language had hands and feet at last.
 
-I found related work only after Pomny was already running. [Edelweiss](https://www.vldb.org/pvldb/vol7/p481-conway.pdf) also derives storage reclamation from program semantics. It can discard state once that state can no longer change a result. Pomny also forgets things which still exist in the described world once they can no longer affect any answer or allowed event. A finished tic-tac-toe board is the clearest example. The winner remains observable; the squares cease to matter.
+## An elephant never forgets
 
-## Looking at what it remembers
+The same day the first version worked, I found [Elephant 2000](http://www-formal.stanford.edu/jmc/elephant.pdf), a language John McCarthy proposed in 1989. His programs refer directly to the past too. His example is a passenger who has a reservation if one was made and not cancelled since, which in Pomny is one line:
 
-For a while the page only printed a small summary of memory, which was enough until I began asking what those summaries actually meant. I wanted to see the numbers and the things Pomny kept. Once the memory panel existed, the first thing I noticed was that Snake remembered far too much. A snake is practically a queue, isn't it? If its length is L, why keep an age for every one of the 64 squares instead of keeping the L squares which still form its body?
+```pomny
+word reservation = reserve since last cancel
+```
 
-I could see that by looking at the game, while deriving it from the program was harder. The useful generalisation turned out to be about counters and thresholds. Pomny cuts an eligible counter at the threshold it is compared with, including some thresholds which grow. In Snake it now keeps one age for each body square, so length L keeps L ages. The length and the flower still need their own memory. I then asked whether this was secretly an optimisation only for Snake. A small door program now uses the same mechanism to remember who visited lately, where the meaning of "lately" grows whenever somebody stays.
+And he described exactly the step I was so excited about... an interpreter that keeps the whole history, and some day a compiler that works out what to keep instead. Honestly, for a moment I was sad. Did I even come up with this? Then it started to feel like the opposite. I got there on my own, from a completely different side, and that is probably the best sign the idea is real. His paper opens with "An elephant never forgets!" Mine forgets ;)
 
-The panel made another odd fact visible. Tic-tac-toe has 4,523 situations, so choosing the current one takes 13 bits. Of course the shared tables and runtime need more memory, but the live game itself can be identified by that number. And when the game ends, Pomny forgets the board. I pushed back quite hard on the idea that `visible while` somehow declared state here. It only says when the squares may be seen. Once no move can happen, the remaining questions distinguish a win for either player from a draw, and the board vanishes from memory.
+Later I also looked at [Edelweiss](https://www.vldb.org/pvldb/vol7/p481-conway.pdf), which works out which entries of a growing log can be thrown away in real distributed programs. Pomny keeps no log at all, and it also forgets things that still exist but can no longer change any answer.
 
-Saying "the board is forgotten" beside "one of 4,523 situations" was confusing, including to me. The page now explains which terminal situations are still being told apart and which answers distinguish them. It also shows the actual numeric fields and retained facts. This feels much more honest than a cheerful sentence claiming that Pomny forgot everything, especially in the cases where it deliberately keeps more than it has to.
+## The snake and the board
+
+Once the page showed what Pomny keeps, the first thing I saw was that Snake remembered far too much. A snake is practically a queue, isn't it? I can see that by looking at the board, the program has a much harder time. Now Pomny cuts counters at the thresholds they are compared with, even growing ones, and a snake of length L keeps L numbers instead of 64. A small door example uses the same trick, so it isn't just for the snake.
+
+![Before: the memory panel of a short snake keeps a number for every one of the 64 squares](/images/what-pomny-remembers/snake-before.png)
+
+![After: a snake of length 6 keeps six ages, one for each square of its body](/images/what-pomny-remembers/snake-after.png)
+
+Tic-tac-toe has 4,523 situations, so the live game is a single 13-bit number. When the game ends, the board is gone and only who won is left. `visible while` doesn't declare any state there, it only says when a square can be seen.
+
+![The end of a tic-tac-toe game: the board is empty because Pomny has forgotten it](/images/what-pomny-remembers/tictactoe-end.png)
 
 ## Carrying only that
 
