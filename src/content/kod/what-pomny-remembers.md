@@ -82,8 +82,8 @@ Tic-tac-toe has 4,523 situations, so the live game is a single 13-bit number. Wh
 
 ![The end of a tic-tac-toe game: the board is empty because Pomny has forgotten it](/images/what-pomny-remembers/tictactoe-end.png)
 
-## Carrying only that
+## Before it even runs
 
-If the memory is all that survives from the past, then it should be the only thing worth carrying around. The page now saves exactly that in the browser, with a simple program stamp, and no event history at all. And for programs with a finite map, there is an experiment on a branch that works out every situation before the program even runs, so what ships is just the table, checked situation by situation against the engine.
+The page keeps this memory in the browser too, so you can close the trial and come back to it later. And since Pomny works out the situations anyway, why work them out every time? There is a compiler experiment on a branch that does it once, before the program ever runs. Tic-tac-toe then starts in a few milliseconds instead of a few seconds, and every situation in it was checked against the engine.
 
 You can find the [source and examples here](https://github.com/jasisz/pomny). It is still an experiment, and I am beginning to suspect Pomny itself should stay as the small core. The wrapper can provide the clock, draw the board and throw flowers for the snake. Pomny only needs to remember the part governed by its world.
